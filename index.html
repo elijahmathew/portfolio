@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', -apple-system, sans-serif; background: #f8fafc; color: #1e293b; min-height: 100vh; }
+  .fade-in { animation: fadeIn 0.3s ease-in; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Layout */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (min-width: 768px) {
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  /* Header */
+  header { background: white; border-bottom: 1px solid #e2e8f0; padding: 12px 0; position: sticky; top: 0; z-index: 40; }
+  header .inner { display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 32px; height: 32px; background: #0ea5e9; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 16px; }
+  .logo-text { font-size: 16px; font-weight: 700; }
+  nav { display: flex; gap: 4px; }
+  nav button { padding: 8px 14px; border: none; background: none; border-radius: 8px; font-size: 13px; font-weight: 500; color: #64748b; cursor: pointer; transition: all 0.2s; }
+  nav button:hover { background: #f1f5f9; color: #334155; }
+  nav button.active { background: #e0f2fe; color: #0284c7; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-yellow { background: #fef9c3; color: #854d0e; }
+
+  /* Cards */
+  .card { background: white; border-radius: 12px; padding: 20px; border: 1px solid #f1f5f9; }
+  .card-header { font-size: 13px; color: #64748b; font-weight: 500; margin-bottom: 4px; }
+  .card-value { font-size: 24px; font-weight: 700; }
+  .text-green { color: #16a34a; }
+  .text-red { color: #dc2626; }
+
+  /* Buttons */
+  .btn { padding: 8px 16px; border: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: #0ea5e9; color: white; }
+  .btn-primary:hover { background: #0284c7; }
+  .btn-secondary { background: #f1f5f9; color: #475569; }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .btn-danger { background: #fef2f2; color: #dc2626; }
+  .btn-danger:hover { background: #fee2e2; }
+  .btn-sm { padding: 4px 8px; font-size: 12px; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 12px 16px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9; }
+  td { padding: 12px 16px; border-bottom: 1px solid #f8fafc; }
+  tr:hover td { background: #fafbfc; }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+
+  /* Forms */
+  input, select { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; font-family: inherit; outline: none; transition: border-color 0.2s; }
+  input:focus, select:focus { border-color: #0ea5e9; box-shadow: 0 0 0 3px rgba(14,165,233,0.1); }
+  .form-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .form-row input, .form-row select { flex: 1; min-width: 120px; }
+
+  /* Tags */
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .tag-blue { background: #dbeafe; color: #1e40af; }
+  .tag-purple { background: #f3e8ff; color: #7c3aed; }
+  .tag-green { background: #dcfce7; color: #166534; }
+  .tag-red { background: #fee2e2; color: #dc2626; }
+  .tag-gray { background: #f1f5f9; color: #475569; }
+
+  /* Import cards */
+  .import-card { background: white; border-radius: 12px; padding: 24px; border: 1px solid #f1f5f9; }
+  .import-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; margin-bottom: 12px; }
+
+  /* Setup screen */
+  .setup-bg { min-height: 100vh; background: linear-gradient(135deg, #f0f9ff, #dbeafe); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .setup-card { background: white; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); max-width: 480px; width: 100%; padding: 40px; }
+  .setup-card h1 { font-size: 22px; text-align: center; margin-bottom: 4px; }
+  .setup-card p { color: #64748b; text-align: center; font-size: 14px; margin-bottom: 24px; }
+  .setup-card label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 4px; }
+  .setup-card input { width: 100%; margin-bottom: 16px; padding: 10px 14px; }
+  .error-box { background: #fef2f2; color: #dc2626; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+  .help-box { background: #f8fafc; padding: 16px; border-radius: 8px; margin-top: 20px; }
+  .help-box p { text-align: left; font-size: 12px; color: #64748b; margin-bottom: 4px; }
+  .help-box ol { font-size: 12px; color: #475569; padding-left: 16px; }
+  .help-box li { margin-bottom: 4px; }
+
+  /* Toast */
+  .toast { position: fixed; top: 16px; right: 16px; padding: 10px 20px; border-radius: 8px; color: white; font-size: 13px; font-weight: 500; z-index: 999; animation: fadeIn 0.3s ease-in; }
+  .toast-success { background: #16a34a; }
+  .toast-error { background: #dc2626; }
+
+  /* Chart placeholder */
+  .chart-container { position: relative; }
+  canvas { max-width: 100%; }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    nav button span { display: none; }
+    .logo-text { display: none; }
+    .card-value { font-size: 20px; }
+    th, td { padding: 8px 10px; font-size: 12px; }
+    .hide-mobile { display: none; }
+  }
+
+  .empty-state { padding: 48px 16px; text-align: center; color: #94a3b8; font-size: 14px; }
+  .actions-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .section { margin-bottom: 24px; }
+  .section-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ──────────────── SUPABASE LITE (just REST calls, no SDK needed) ────────────────
+class SupabaseLite {
+  constructor(url, key) {
+    this.url = url.replace(/\/$/, '');
+    this.key = key;
+    this.headers = {
+      'apikey': key,
+      'Authorization': 'Bearer ' + key,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    };
+  }
+
+  async select(table, options = {}) {
+    let url = this.url + '/rest/v1/' + table + '?select=*';
+    if (options.order) url += '&order=' + options.order;
+    if (options.limit) url += '&limit=' + options.limit;
+    const res = await fetch(url, { headers: this.headers });
+    if (!res.ok) throw new Error(await res.text());
+    return await res.json();
+  }
+
+  async insert(table, row) {
+    const res = await fetch(this.url + '/rest/v1/' + table, {
+      method: 'POST', headers: this.headers, body: JSON.stringify(row)
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return await res.json();
+  }
+
+  async update(table, id, row) {
+    const res = await fetch(this.url + '/rest/v1/' + table + '?id=eq.' + id, {
+      method: 'PATCH', headers: this.headers, body: JSON.stringify(row)
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return await res.json();
+  }
+
+  async remove(table, id) {
+    const res = await fetch(this.url + '/rest/v1/' + table + '?id=eq.' + id, {
+      method: 'DELETE', headers: this.headers
+    });
+    if (!res.ok) throw new Error(await res.text());
+  }
+
+  async test() {
+    const res = await fetch(this.url + '/rest/v1/holdings?select=id&limit=1', { headers: this.headers });
+    if (!res.ok) throw new Error(await res.text());
+    return true;
+  }
+}
+
+// ──────────────── CSV PARSERS ────────────────
+function parseCSVLine(line) {
+  // Properly handle quoted fields with commas inside
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { inQuotes = !inQuotes; }
+    else if (ch === ',' && !inQuotes) { result.push(current.trim()); current = ''; }
+    else { current += ch; }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+function parseFidelityCSV(text) {
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  // Find header row - Fidelity uses "Symbol" as a column
+  let headerIdx = -1;
+  for (let i = 0; i < Math.min(lines.length, 20); i++) {
+    const lower = lines[i].toLowerCase();
+    if (lower.includes('symbol') && (lower.includes('quantity') || lower.includes('last price') || lower.includes('current value') || lower.includes('description'))) {
+      headerIdx = i; break;
+    }
+  }
+  if (headerIdx === -1) {
+    // Try alternate: look for a line with many commas that looks like headers
+    headerIdx = lines.findIndex(l => l.split(',').length >= 5 && /symbol/i.test(l));
+    if (headerIdx === -1) return []; // Can't find headers
+  }
+
+  const headers = parseCSVLine(lines[headerIdx]).map(h => h.toLowerCase().trim());
+  const symIdx = headers.findIndex(h => h === 'symbol');
+  const descIdx = headers.findIndex(h => h === 'description' || h === 'security description');
+  const qtyIdx = headers.findIndex(h => h === 'quantity' || h === 'shares');
+  const priceIdx = headers.findIndex(h => h === 'last price' || h === 'current price' || h === 'price');
+  const valueIdx = headers.findIndex(h => h === 'current value' || h === 'market value');
+  const costIdx = headers.findIndex(h => /cost basis total/i.test(h));
+  const avgCostIdx = headers.findIndex(h => /average cost basis/i.test(h));
+
+  if (symIdx === -1) return []; // No symbol column found
+
+  const records = [];
+  for (let i = headerIdx + 1; i < lines.length; i++) {
+    const vals = parseCSVLine(lines[i]);
+    if (vals.length <= symIdx) continue;
+
+    let symbol = (vals[symIdx] || '').replace(/\*+/g, '').trim();
+    if (!symbol) continue;
+
+    // Skip non-ticker entries: pending activity, account names, long descriptions
+    if (/pending|total/i.test(symbol)) continue;
+    if (symbol.length > 10) continue; // Real tickers are short
+    if (symbol.includes(' ')) continue; // Tickers don't have spaces
+    if (!/^[A-Za-z0-9./-]+$/.test(symbol)) continue; // Only valid ticker chars
+
+    // Skip money market / sweep / cash-equivalent funds
+    if (/^(SPAXX|FDRXX|FCASH|FZFXX|SPRXX|VMFXX|SWVXX|TTTXX)$/i.test(symbol)) continue;
+
+    symbol = symbol.toUpperCase();
+
+    const quantity = qtyIdx >= 0 ? (parseFloat((vals[qtyIdx] || '0').replace(/[,$]/g, '')) || 0) : 0;
+    const lastPrice = priceIdx >= 0 ? (parseFloat((vals[priceIdx] || '0').replace(/[,$%]/g, '')) || 0) : 0;
+    const currentValue = valueIdx >= 0 ? (parseFloat((vals[valueIdx] || '0').replace(/[,$]/g, '')) || 0) : 0;
+    const costBasis = costIdx >= 0 ? (parseFloat((vals[costIdx] || '0').replace(/[,$]/g, '')) || 0) : 0;
+    const description = descIdx >= 0 ? vals[descIdx] || '' : '';
+
+    // Skip entries with no quantity and no value
+    if (quantity === 0 && currentValue === 0) continue;
+
+    // Determine asset type from description
+    let asset_type = 'stock';
+    if (/etf|index fund|idx/i.test(description)) asset_type = 'etf';
+    if (/bond|treasury|fixed/i.test(description)) asset_type = 'bond';
+    if (/mutual fund|fund/i.test(description)) asset_type = 'fund';
+
+    records.push({
+      symbol, quantity, last_price: lastPrice,
+      current_value: currentValue || quantity * lastPrice,
+      cost_basis: costBasis, asset_type, platform: 'fidelity'
+    });
+  }
+  return records;
+}
+
+function parseKrakenCSV(text) {
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  let headerIdx = lines.findIndex(l => /txid|refid|type|asset|amount|fee|balance/i.test(l));
+  if (headerIdx === -1) headerIdx = 0;
+  const headers = lines[headerIdx].split(',').map(h => h.trim().replace(/"/g, '').toLowerCase());
+  const holdingsMap = {};
+  const krakenMap = { 'XXBT': 'BTC', 'XETH': 'ETH', 'XXRP': 'XRP', 'XLTC': 'LTC', 'ZUSD': 'USD', 'ZEUR': 'EUR', 'ZGBP': 'GBP', 'ZJPY': 'JPY' };
+  for (let i = headerIdx + 1; i < lines.length; i++) {
+    const vals = lines[i].match(/("([^"]*)"|[^,]*)/g)?.map(v => v.replace(/"/g, '').trim()) || [];
+    if (vals.length < 5) continue;
+    const row = {};
+    headers.forEach((h, j) => { row[h] = vals[j] || ''; });
+    let asset = (row['asset'] || '').trim();
+    const balance = parseFloat(row['balance'] || '0') || 0;
+    if (!asset || balance <= 0) continue;
+    if (krakenMap[asset]) asset = krakenMap[asset];
+    if (asset.startsWith('X') && asset.length === 4) asset = asset.slice(1);
+    if (asset.startsWith('Z') && asset.length === 4) asset = asset.slice(1);
+    if (['USD','EUR','GBP','JPY','CAD','AUD'].includes(asset)) continue;
+    holdingsMap[asset] = { symbol: asset, quantity: balance, asset_type: 'crypto', platform: 'kraken', last_price: 0, current_value: 0, cost_basis: 0 };
+  }
+  return Object.values(holdingsMap);
+}
+
+function parseKrakenTradesCSV(text) {
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  let headerIdx = lines.findIndex(l => /txid|ordertxid|pair|type|ordertype|price|cost|fee|vol/i.test(l));
+  if (headerIdx === -1) return [];
+  const headers = lines[headerIdx].split(',').map(h => h.trim().replace(/"/g, '').toLowerCase());
+  const txs = [];
+  for (let i = headerIdx + 1; i < lines.length; i++) {
+    const vals = lines[i].match(/("([^"]*)"|[^,]*)/g)?.map(v => v.replace(/"/g, '').trim()) || [];
+    const row = {};
+    headers.forEach((h, j) => { row[h] = vals[j] || ''; });
+    const pair = row['pair'] || '';
+    const type = (row['type'] || '').toLowerCase();
+    const price = parseFloat(row['price'] || '0') || 0;
+    const vol = parseFloat(row['vol'] || '0') || 0;
+    const cost = parseFloat(row['cost'] || '0') || 0;
+    const fee = parseFloat(row['fee'] || '0') || 0;
+    const time = row['time'] || '';
+    if (pair && vol > 0) {
+      txs.push({ symbol: pair, type: type === 'buy' ? 'buy' : 'sell', quantity: vol, price, total: cost, fee, date: time, platform: 'kraken', notes: '' });
+    }
+  }
+  return txs;
+}
+
+// ──────────────── FORMAT HELPERS ────────────────
+const fmt = (n) => {
+  if (n == null || isNaN(n)) return '$0.00';
+  return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
+const fmtPct = (n) => {
+  if (n == null || isNaN(n)) return '0.00%';
+  return (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+};
+const fmtNum = (n) => {
+  if (n == null || isNaN(n)) return '0';
+  return Number(n).toLocaleString('en-US', { maximumFractionDigits: 6 });
+};
+
+// ──────────────── APP STATE ────────────────
+const state = {
+  db: null,
+  setupDone: false,
+  tab: 'overview',
+  holdings: [],
+  transactions: [],
+  snapshots: [],
+  showAddHolding: false,
+  showAddTx: false,
+  toast: null
+};
+
+// ──────────────── DATA OPERATIONS ────────────────
+async function loadData() {
+  if (state.db) {
+    try {
+      state.holdings = await state.db.select('holdings', { order: 'current_value.desc' });
+      state.transactions = await state.db.select('transactions', { order: 'date.desc' });
+      state.snapshots = await state.db.select('snapshots', { order: 'date.asc' });
+    } catch (e) {
+      console.error('Load error:', e);
+      showToast('Error loading data: ' + e.message, 'error');
+    }
+  } else {
+    state.holdings = JSON.parse(localStorage.getItem('pt_holdings') || '[]');
+    state.transactions = JSON.parse(localStorage.getItem('pt_transactions') || '[]');
+    state.snapshots = JSON.parse(localStorage.getItem('pt_snapshots') || '[]');
+  }
+  render();
+}
+
+async function addHolding(h) {
+  if (state.db) {
+    const result = await state.db.insert('holdings', h);
+    if (result[0]) h.id = result[0].id;
+  }
+  state.holdings.push(h);
+  if (!state.db) localStorage.setItem('pt_holdings', JSON.stringify(state.holdings));
+  state.showAddHolding = false;
+  showToast('Holding added');
+  render();
+}
+
+async function deleteHolding(idx) {
+  const h = state.holdings[idx];
+  if (state.db && h.id) await state.db.remove('holdings', h.id);
+  state.holdings.splice(idx, 1);
+  if (!state.db) localStorage.setItem('pt_holdings', JSON.stringify(state.holdings));
+  showToast('Holding removed');
+  render();
+}
+
+async function clearAllHoldings() {
+  if (!confirm('Delete ALL holdings? This cannot be undone.')) return;
+  if (state.db) {
+    for (const h of state.holdings) {
+      if (h.id) await state.db.remove('holdings', h.id);
+    }
+  }
+  state.holdings = [];
+  if (!state.db) localStorage.setItem('pt_holdings', JSON.stringify(state.holdings));
+  showToast('All holdings cleared');
+  render();
+}
+
+// ──────────────── PRICE REFRESH (via Google Sheets) ────────────────
+// Users create a Google Sheet with GOOGLEFINANCE() formulas, publish it as CSV,
+// and paste the URL into settings. The app fetches live prices from there.
+
+function getSheetUrl() { return localStorage.getItem('pt_sheet_url') || ''; }
+function setSheetUrl(url) { localStorage.setItem('pt_sheet_url', url); }
+
+async function refreshPrices() {
+  if (state.holdings.length === 0) { showToast('No holdings to update', 'error'); return; }
+
+  const sheetUrl = getSheetUrl();
+  if (!sheetUrl) {
+    showToast('Set up your Google Sheet price source first (Import tab)', 'error');
+    state.tab = 'import';
+    render();
+    return;
+  }
+
+  showToast('Fetching live prices...');
+
+  try {
+    const res = await fetch(sheetUrl);
+    if (!res.ok) throw new Error('Failed to fetch sheet (HTTP ' + res.status + ')');
+    const text = await res.text();
+    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+
+    // Parse the sheet CSV — expects columns: Symbol, Price
+    // (may also have Name, Change, etc. but we only need Symbol + Price)
+    const headers = lines[0].toLowerCase().split(',').map(h => h.trim().replace(/"/g, ''));
+    const symCol = headers.findIndex(h => h === 'symbol' || h === 'ticker');
+    const priceCol = headers.findIndex(h => h === 'price' || h === 'last price' || h === 'current price');
+
+    if (symCol === -1 || priceCol === -1) {
+      showToast('Sheet must have "Symbol" and "Price" columns', 'error');
+      return;
+    }
+
+    const priceMap = {};
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(',').map(c => c.trim().replace(/"/g, ''));
+      const sym = (cols[symCol] || '').toUpperCase();
+      const price = parseFloat((cols[priceCol] || '0').replace(/[$,]/g, ''));
+      if (sym && price > 0) priceMap[sym] = price;
+    }
+
+    let updated = 0;
+    for (const h of state.holdings) {
+      const sym = h.symbol.toUpperCase();
+      if (priceMap[sym]) {
+        h.last_price = priceMap[sym];
+        h.current_value = h.quantity * h.last_price;
+        if (state.db && h.id) {
+          await state.db.update('holdings', h.id, { last_price: h.last_price, current_value: h.current_value });
+        }
+        updated++;
+      }
+    }
+
+    if (!state.db) localStorage.setItem('pt_holdings', JSON.stringify(state.holdings));
+    showToast(updated + ' prices updated!');
+    render();
+  } catch (e) {
+    console.error('Sheet fetch error:', e);
+    showToast('Price fetch failed: ' + e.message, 'error');
+  }
+}
+
+async function addTransaction(t) {
+  if (state.db) {
+    const result = await state.db.insert('transactions', t);
+    if (result[0]) t.id = result[0].id;
+  }
+  state.transactions.unshift(t);
+  if (!state.db) localStorage.setItem('pt_transactions', JSON.stringify(state.transactions));
+  state.showAddTx = false;
+  showToast('Transaction added');
+  render();
+}
+
+async function deleteTransaction(idx) {
+  const t = state.transactions[idx];
+  if (state.db && t.id) await state.db.remove('transactions', t.id);
+  state.transactions.splice(idx, 1);
+  if (!state.db) localStorage.setItem('pt_transactions', JSON.stringify(state.transactions));
+  showToast('Transaction removed');
+  render();
+}
+
+async function takeSnapshot() {
+  const totalValue = state.holdings.reduce((s, h) => s + (Number(h.current_value) || 0), 0);
+  const totalCost = state.holdings.reduce((s, h) => s + (Number(h.cost_basis) || 0), 0);
+  const snap = { date: new Date().toISOString().split('T')[0], total_value: totalValue, total_cost: totalCost };
+  if (state.db) {
+    const result = await state.db.insert('snapshots', snap);
+    if (result[0]) snap.id = result[0].id;
+  }
+  state.snapshots.push(snap);
+  if (!state.db) localStorage.setItem('pt_snapshots', JSON.stringify(state.snapshots));
+  showToast('Snapshot saved');
+  render();
+}
+
+async function importCSV(mode) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.csv,.tsv,.txt';
+  input.onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    try {
+      if (mode === 'fidelity') {
+        const parsed = parseFidelityCSV(text);
+        if (!parsed.length) { showToast('No holdings found', 'error'); return; }
+        for (const h of parsed) await addHoldingSilent(h);
+        showToast('Imported ' + parsed.length + ' holdings from Fidelity');
+      } else if (mode === 'kraken-ledger') {
+        const parsed = parseKrakenCSV(text);
+        if (!parsed.length) { showToast('No holdings found', 'error'); return; }
+        for (const h of parsed) await addHoldingSilent(h);
+        showToast('Imported ' + parsed.length + ' holdings from Kraken');
+      } else if (mode === 'kraken-trades') {
+        const parsed = parseKrakenTradesCSV(text);
+        if (!parsed.length) { showToast('No trades found', 'error'); return; }
+        for (const t of parsed) await addTxSilent(t);
+        showToast('Imported ' + parsed.length + ' trades from Kraken');
+      }
+      render();
+    } catch (err) { showToast('Import error: ' + err.message, 'error'); }
+  };
+  input.click();
+}
+
+async function addHoldingSilent(h) {
+  if (state.db) {
+    const result = await state.db.insert('holdings', h);
+    if (result[0]) h.id = result[0].id;
+  }
+  state.holdings.push(h);
+  if (!state.db) localStorage.setItem('pt_holdings', JSON.stringify(state.holdings));
+}
+
+async function addTxSilent(t) {
+  if (state.db) {
+    const result = await state.db.insert('transactions', t);
+    if (result[0]) t.id = result[0].id;
+  }
+  state.transactions.push(t);
+  if (!state.db) localStorage.setItem('pt_transactions', JSON.stringify(state.transactions));
+}
+
+function exportData() {
+  const data = { holdings: state.holdings, transactions: state.transactions, snapshots: state.snapshots, exported: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'portfolio-' + new Date().toISOString().split('T')[0] + '.json';
+  a.click();
+  showToast('Data exported');
+}
+
+function importJSON() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (data.holdings) {
+        for (const h of data.holdings) await addHoldingSilent(h);
+      }
+      if (data.transactions) {
+        for (const t of data.transactions) await addTxSilent(t);
+      }
+      if (data.snapshots) {
+        for (const s of data.snapshots) {
+          if (state.db) await state.db.insert('snapshots', s);
+          state.snapshots.push(s);
+        }
+        if (!state.db) localStorage.setItem('pt_snapshots', JSON.stringify(state.snapshots));
+      }
+      showToast('Data imported');
+      render();
+    } catch { showToast('Invalid JSON', 'error'); }
+  };
+  input.click();
+}
+
+// ──────────────── TOAST ────────────────
+function showToast(msg, type = 'success') {
+  state.toast = { msg, type };
+  render();
+  setTimeout(() => { state.toast = null; render(); }, 3000);
+}
+
+// ──────────────── SIMPLE BAR CHART (canvas) ────────────────
+function drawBarChart(canvasId, data, colors) {
+  setTimeout(() => {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width = canvas.parentElement.clientWidth;
+    const H = canvas.height = Math.max(200, data.length * 36 + 40);
+    ctx.clearRect(0, 0, W, H);
+
+    if (!data.length) return;
+    const maxVal = Math.max(...data.map(d => Math.abs(d.value)));
+    const barH = 24;
+    const gap = 12;
+    const labelW = 70;
+    const chartW = W - labelW - 60;
+    const midX = labelW + (maxVal > 0 ? chartW * (Math.min(...data.map(d => d.value)) < 0 ? 0.3 : 0) : chartW * 0.5);
+
+    data.forEach((d, i) => {
+      const y = 20 + i * (barH + gap);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '12px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(d.label, labelW - 8, y + barH / 2 + 4);
+
+      const barW = maxVal > 0 ? (d.value / maxVal) * (chartW * 0.65) : 0;
+      ctx.fillStyle = d.value >= 0 ? '#16a34a' : '#dc2626';
+      ctx.beginPath();
+      ctx.roundRect(midX, y, barW, barH, 4);
+      ctx.fill();
+
+      ctx.fillStyle = '#475569';
+      ctx.textAlign = barW >= 0 ? 'left' : 'right';
+      ctx.fillText(fmt(d.value), midX + barW + 8, y + barH / 2 + 4);
+    });
+  }, 10);
+}
+
+function drawPieChart(canvasId, data, colorPalette) {
+  setTimeout(() => {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const size = Math.min(canvas.parentElement.clientWidth, 280);
+    canvas.width = canvas.parentElement.clientWidth;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (!data.length) return;
+    const total = data.reduce((s, d) => s + d.value, 0);
+    if (total <= 0) return;
+
+    const cx = size / 2;
+    const cy = size / 2;
+    const r = size / 2 - 20;
+    let startAngle = -Math.PI / 2;
+
+    data.forEach((d, i) => {
+      const sliceAngle = (d.value / total) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, startAngle, startAngle + sliceAngle);
+      ctx.closePath();
+      ctx.fillStyle = colorPalette[i % colorPalette.length];
+      ctx.fill();
+
+      // Label
+      if (d.value / total > 0.05) {
+        const midAngle = startAngle + sliceAngle / 2;
+        const lx = cx + Math.cos(midAngle) * (r * 0.65);
+        const ly = cy + Math.sin(midAngle) * (r * 0.65);
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(d.label, lx, ly);
+        ctx.font = '10px Inter, sans-serif';
+        ctx.fillText(Math.round(d.value / total * 100) + '%', lx, ly + 14);
+      }
+      startAngle += sliceAngle;
+    });
+
+    // Legend on the right
+    const legendX = size + 16;
+    data.forEach((d, i) => {
+      const ly = 24 + i * 22;
+      ctx.fillStyle = colorPalette[i % colorPalette.length];
+      ctx.beginPath();
+      ctx.roundRect(legendX, ly - 6, 12, 12, 2);
+      ctx.fill();
+      ctx.fillStyle = '#475569';
+      ctx.font = '12px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(d.label + ' — ' + fmt(d.value), legendX + 18, ly + 4);
+    });
+  }, 10);
+}
+
+function drawLineChart(canvasId, data, keys, colors, labels) {
+  setTimeout(() => {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const W = canvas.width = canvas.parentElement.clientWidth;
+    const H = canvas.height = 250;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+
+    if (data.length < 2) {
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '14px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Need at least 2 snapshots to show chart', W/2, H/2);
+      return;
+    }
+
+    const pad = { top: 20, right: 20, bottom: 40, left: 65 };
+    const chartW = W - pad.left - pad.right;
+    const chartH = H - pad.top - pad.bottom;
+
+    let allVals = [];
+    keys.forEach(k => data.forEach(d => allVals.push(Number(d[k]) || 0)));
+    const minVal = Math.min(...allVals) * 0.95;
+    const maxVal = Math.max(...allVals) * 1.05 || 1;
+
+    // Grid
+    ctx.strokeStyle = '#f1f5f9';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.top + (chartH / 4) * i;
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+      const val = maxVal - (maxVal - minVal) * (i / 4);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('$' + Math.round(val).toLocaleString(), pad.left - 8, y + 4);
+    }
+
+    // X labels
+    const step = Math.max(1, Math.floor(data.length / 6));
+    data.forEach((d, i) => {
+      if (i % step === 0 || i === data.length - 1) {
+        const x = pad.left + (i / (data.length - 1)) * chartW;
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(d.date?.slice(5) || '', x, H - pad.bottom + 20);
+      }
+    });
+
+    // Lines
+    keys.forEach((key, ki) => {
+      ctx.strokeStyle = colors[ki];
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      data.forEach((d, i) => {
+        const x = pad.left + (i / (data.length - 1)) * chartW;
+        const y = pad.top + chartH - ((Number(d[key]) || 0) - minVal) / (maxVal - minVal) * chartH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    });
+
+    // Legend
+    labels.forEach((label, i) => {
+      const lx = pad.left + i * 120;
+      ctx.fillStyle = colors[i];
+      ctx.beginPath(); ctx.roundRect(lx, H - 14, 12, 3, 1); ctx.fill();
+      ctx.fillStyle = '#475569';
+      ctx.font = '11px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(label, lx + 16, H - 10);
+    });
+  }, 10);
+}
+
+// ──────────────── RENDER ────────────────
+const COLORS = ['#0ea5e9', '#8b5cf6', '#f59e0b', '#10b981', '#ef4444', '#ec4899', '#6366f1', '#14b8a6', '#f97316', '#64748b'];
+
+function render() {
+  const app = document.getElementById('app');
+
+  // Setup screen
+  if (!state.setupDone) {
+    app.innerHTML = renderSetup();
+    return;
+  }
+
+  const totalValue = state.holdings.reduce((s, h) => s + (Number(h.current_value) || 0), 0);
+  const totalCost = state.holdings.reduce((s, h) => s + (Number(h.cost_basis) || 0), 0);
+  const totalGain = totalValue - totalCost;
+  const totalGainPct = totalCost > 0 ? (totalGain / totalCost) * 100 : 0;
+
+  let content = '';
+
+  if (state.tab === 'overview') {
+    const byPlatform = {};
+    state.holdings.forEach(h => { const p = h.platform || 'manual'; byPlatform[p] = (byPlatform[p] || 0) + (Number(h.current_value) || 0); });
+    const byType = {};
+    state.holdings.forEach(h => { const t = h.asset_type || 'other'; byType[t] = (byType[t] || 0) + (Number(h.current_value) || 0); });
+
+    content = `
+      <div class="grid-4 section">
+        <div class="card"><div class="card-header">Total Value</div><div class="card-value">${fmt(totalValue)}</div></div>
+        <div class="card"><div class="card-header">Cost Basis</div><div class="card-value">${fmt(totalCost)}</div></div>
+        <div class="card"><div class="card-header">Gain/Loss</div><div class="card-value ${totalGain >= 0 ? 'text-green' : 'text-red'}">${fmt(totalGain)}</div></div>
+        <div class="card"><div class="card-header">Return</div><div class="card-value ${totalGainPct >= 0 ? 'text-green' : 'text-red'}">${fmtPct(totalGainPct)}</div></div>
+      </div>
+      <div class="grid-2 section">
+        <div class="card"><div class="card-header" style="margin-bottom:12px">By Platform</div><div class="chart-container"><canvas id="chart-platform"></canvas></div></div>
+        <div class="card"><div class="card-header" style="margin-bottom:12px">By Asset Type</div><div class="chart-container"><canvas id="chart-type"></canvas></div></div>
+      </div>
+      <div class="card section"><div class="card-header" style="margin-bottom:12px">Portfolio Value Over Time</div><div class="chart-container"><canvas id="chart-timeline"></canvas></div></div>
+      <div class="actions-bar">
+        <button class="btn btn-primary" onclick="refreshPrices()">Refresh Prices</button>
+        <button class="btn btn-secondary" onclick="takeSnapshot()">Take Snapshot</button>
+        <button class="btn btn-secondary" onclick="exportData()">Export JSON</button>
+        <button class="btn btn-secondary" onclick="importJSON()">Import JSON</button>
+      </div>
+    `;
+
+    // Draw charts after render
+    setTimeout(() => {
+      drawPieChart('chart-platform', Object.entries(byPlatform).map(([k,v]) => ({label: k.charAt(0).toUpperCase()+k.slice(1), value:v})), COLORS);
+      drawPieChart('chart-type', Object.entries(byType).map(([k,v]) => ({label: k.charAt(0).toUpperCase()+k.slice(1), value:v})), COLORS.slice(3));
+      drawLineChart('chart-timeline', state.snapshots, ['total_value','total_cost'], ['#0ea5e9','#94a3b8'], ['Value','Cost Basis']);
+    }, 0);
+  }
+
+  else if (state.tab === 'holdings') {
+    const addForm = state.showAddHolding ? `
+      <div class="card fade-in" style="border-color:#bae6fd; margin-bottom:16px;">
+        <div class="form-row">
+          <input id="h-symbol" placeholder="Symbol (AAPL, BTC...)">
+          <input id="h-qty" placeholder="Quantity" type="number" step="any">
+          <input id="h-price" placeholder="Price" type="number" step="any">
+          <input id="h-cost" placeholder="Cost Basis" type="number" step="any">
+          <select id="h-platform"><option value="manual">Manual</option><option value="fidelity">Fidelity</option><option value="kraken">Kraken</option></select>
+          <select id="h-type"><option value="stock">Stock</option><option value="etf">ETF</option><option value="crypto">Crypto</option><option value="bond">Bond</option><option value="other">Other</option></select>
+        </div>
+        <button class="btn btn-primary" onclick="submitHolding()">Save</button>
+        <button class="btn btn-secondary" onclick="state.showAddHolding=false;render()">Cancel</button>
+      </div>
+    ` : '';
+
+    const rows = state.holdings.map((h, i) => {
+      const gain = (Number(h.current_value)||0) - (Number(h.cost_basis)||0);
+      const gainPct = h.cost_basis > 0 ? (gain / h.cost_basis) * 100 : 0;
+      return `<tr>
+        <td style="font-weight:600">${h.symbol}</td>
+        <td class="hide-mobile" style="text-transform:capitalize">${h.platform || 'manual'}</td>
+        <td class="hide-mobile"><span class="tag ${h.asset_type === 'crypto' ? 'tag-purple' : 'tag-blue'}">${h.asset_type || 'stock'}</span></td>
+        <td class="text-right">${fmtNum(h.quantity)}</td>
+        <td class="text-right">${fmt(h.last_price)}</td>
+        <td class="text-right" style="font-weight:600">${fmt(h.current_value)}</td>
+        <td class="text-right hide-mobile">${fmt(h.cost_basis)}</td>
+        <td class="text-right ${gain >= 0 ? 'text-green' : 'text-red'}" style="font-weight:500">${fmt(gain)} <span style="font-size:11px">(${fmtPct(gainPct)})</span></td>
+        <td><button class="btn btn-sm btn-danger" onclick="deleteHolding(${i})">✕</button></td>
+      </tr>`;
+    }).join('');
+
+    content = `
+      <div class="section-title">
+        Holdings (${state.holdings.length})
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary" onclick="refreshPrices()">Refresh Prices</button>
+          <button class="btn btn-primary" onclick="state.showAddHolding=true;render()">+ Add Holding</button>
+          ${state.holdings.length > 0 ? '<button class="btn btn-danger btn-sm" onclick="clearAllHoldings()">Clear All</button>' : ''}
+        </div>
+      </div>
+      ${addForm}
+      <div class="card" style="padding:0; overflow-x:auto;">
+        <table>
+          <thead><tr>
+            <th>Symbol</th><th class="hide-mobile">Platform</th><th class="hide-mobile">Type</th>
+            <th class="text-right">Qty</th><th class="text-right">Price</th><th class="text-right">Value</th>
+            <th class="text-right hide-mobile">Cost</th><th class="text-right">Gain</th><th></th>
+          </tr></thead>
+          <tbody>${rows || '<tr><td colspan="9" class="empty-state">No holdings yet. Add one or import a CSV.</td></tr>'}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  else if (state.tab === 'performance') {
+    content = `
+      <div class="section-title">Performance <button class="btn btn-primary" onclick="takeSnapshot()">Take Snapshot</button></div>
+      <div class="card section"><div class="card-header" style="margin-bottom:12px">Gain/Loss by Holding</div><canvas id="chart-gains"></canvas></div>
+      <div class="card section"><div class="card-header" style="margin-bottom:12px">Value vs Cost Over Time</div><canvas id="chart-perf-time"></canvas></div>
+      <div class="card"><div class="card-header" style="margin-bottom:12px">Top Holdings</div><canvas id="chart-top"></canvas></div>
+    `;
+    setTimeout(() => {
+      const gainData = state.holdings.map(h => ({
+        label: h.symbol,
+        value: (Number(h.current_value)||0) - (Number(h.cost_basis)||0)
+      })).sort((a,b) => b.value - a.value);
+      drawBarChart('chart-gains', gainData);
+      drawLineChart('chart-perf-time', state.snapshots, ['total_value','total_cost'], ['#0ea5e9','#94a3b8'], ['Value','Cost Basis']);
+      drawPieChart('chart-top', state.holdings.slice(0,10).map(h => ({label: h.symbol, value: Number(h.current_value)||0})), COLORS);
+    }, 0);
+  }
+
+  else if (state.tab === 'transactions') {
+    const addForm = state.showAddTx ? `
+      <div class="card fade-in" style="border-color:#bae6fd; margin-bottom:16px;">
+        <div class="form-row">
+          <input id="t-symbol" placeholder="Symbol">
+          <select id="t-type"><option value="buy">Buy</option><option value="sell">Sell</option><option value="dividend">Dividend</option><option value="transfer">Transfer</option></select>
+          <input id="t-qty" placeholder="Quantity" type="number" step="any">
+          <input id="t-price" placeholder="Price" type="number" step="any">
+          <input id="t-date" type="date" value="${new Date().toISOString().split('T')[0]}">
+          <select id="t-platform"><option value="manual">Manual</option><option value="fidelity">Fidelity</option><option value="kraken">Kraken</option></select>
+        </div>
+        <button class="btn btn-primary" onclick="submitTx()">Save</button>
+        <button class="btn btn-secondary" onclick="state.showAddTx=false;render()">Cancel</button>
+      </div>
+    ` : '';
+
+    const rows = state.transactions.map((t, i) => {
+      const typeClass = t.type === 'buy' ? 'tag-green' : t.type === 'sell' ? 'tag-red' : 'tag-gray';
+      return `<tr>
+        <td>${(t.date||'').split('T')[0] || '—'}</td>
+        <td style="font-weight:600">${t.symbol}</td>
+        <td><span class="tag ${typeClass}">${t.type}</span></td>
+        <td class="text-right">${fmtNum(t.quantity)}</td>
+        <td class="text-right">${fmt(t.price)}</td>
+        <td class="text-right" style="font-weight:600">${fmt(t.total)}</td>
+        <td class="hide-mobile" style="text-transform:capitalize">${t.platform||'manual'}</td>
+        <td><button class="btn btn-sm btn-danger" onclick="deleteTransaction(${i})">✕</button></td>
+      </tr>`;
+    }).join('');
+
+    content = `
+      <div class="section-title">Transactions (${state.transactions.length}) <button class="btn btn-primary" onclick="state.showAddTx=true;render()">+ Add Transaction</button></div>
+      ${addForm}
+      <div class="card" style="padding:0; overflow-x:auto;">
+        <table>
+          <thead><tr>
+            <th>Date</th><th>Symbol</th><th>Type</th>
+            <th class="text-right">Qty</th><th class="text-right">Price</th><th class="text-right">Total</th>
+            <th class="hide-mobile">Platform</th><th></th>
+          </tr></thead>
+          <tbody>${rows || '<tr><td colspan="8" class="empty-state">No transactions yet.</td></tr>'}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  else if (state.tab === 'import') {
+    content = `
+      <div class="section-title">Import Data</div>
+      <div class="grid-2 section" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+        <div class="import-card">
+          <div class="import-icon" style="background:#dcfce7;color:#166534">F</div>
+          <h3 style="font-weight:600;margin-bottom:4px">Fidelity Positions</h3>
+          <p style="font-size:13px;color:#64748b;margin-bottom:16px">Import from Fidelity CSV. Go to Positions → Download.</p>
+          <button class="btn btn-secondary" onclick="importCSV('fidelity')" style="width:100%;justify-content:center">Import Fidelity CSV</button>
+        </div>
+        <div class="import-card">
+          <div class="import-icon" style="background:#f3e8ff;color:#7c3aed">K</div>
+          <h3 style="font-weight:600;margin-bottom:4px">Kraken Holdings</h3>
+          <p style="font-size:13px;color:#64748b;margin-bottom:16px">Kraken ledger export. History → Export → Ledgers.</p>
+          <button class="btn btn-secondary" onclick="importCSV('kraken-ledger')" style="width:100%;justify-content:center">Import Kraken Ledger</button>
+        </div>
+        <div class="import-card">
+          <div class="import-icon" style="background:#f3e8ff;color:#7c3aed">K</div>
+          <h3 style="font-weight:600;margin-bottom:4px">Kraken Trades</h3>
+          <p style="font-size:13px;color:#64748b;margin-bottom:16px">Kraken trade history. History → Export → Trades.</p>
+          <button class="btn btn-secondary" onclick="importCSV('kraken-trades')" style="width:100%;justify-content:center">Import Kraken Trades</button>
+        </div>
+      </div>
+      <div class="card section" style="border: 2px solid #bbf7d0;">
+        <h3 style="font-weight:600;margin-bottom:4px">Live Prices via Google Sheets</h3>
+        <p style="font-size:13px;color:#64748b;margin-bottom:12px">Use a published Google Sheet with GOOGLEFINANCE() to get live stock & crypto prices.</p>
+        <div style="margin-bottom:12px">
+          <label style="font-size:12px;font-weight:500;color:#374151;display:block;margin-bottom:4px">Published Sheet CSV URL</label>
+          <div style="display:flex;gap:8px">
+            <input id="sheet-url" value="${getSheetUrl()}" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" style="flex:1">
+            <button class="btn btn-primary" onclick="setSheetUrl(document.getElementById('sheet-url').value.trim());showToast('Sheet URL saved')">Save</button>
+            <button class="btn btn-secondary" onclick="refreshPrices()">Test</button>
+          </div>
+        </div>
+        <div style="background:#f0fdf4;padding:12px;border-radius:8px;font-size:12px;color:#166534">
+          <p style="font-weight:600;margin-bottom:6px">SETUP STEPS:</p>
+          <ol style="padding-left:16px;line-height:1.8">
+            <li>Create a new Google Sheet</li>
+            <li>In cell <b>A1</b> type <b>Symbol</b>, in <b>B1</b> type <b>Price</b></li>
+            <li>In <b>A2</b> enter a ticker (e.g. <b>PLTR</b>), in <b>B2</b> enter <b>=GOOGLEFINANCE(A2,"price")</b></li>
+            <li>Repeat for all your holdings (stocks AND crypto — GOOGLEFINANCE supports both)</li>
+            <li>Go to <b>File → Share → Publish to web</b></li>
+            <li>Select <b>Sheet1</b> and format <b>CSV</b>, then click <b>Publish</b></li>
+            <li>Copy the URL and paste it above</li>
+          </ol>
+        </div>
+      </div>
+      <div class="card section">
+        <h3 style="font-weight:600;margin-bottom:4px">Backup & Sync</h3>
+        <p style="font-size:13px;color:#64748b;margin-bottom:16px">Export/import your data as JSON for backup or device transfer.</p>
+        <div class="actions-bar"><button class="btn btn-secondary" onclick="exportData()">Export JSON</button><button class="btn btn-secondary" onclick="importJSON()">Import JSON</button></div>
+      </div>
+      <div class="card">
+        <h3 style="font-weight:600;margin-bottom:4px">Supabase Connection</h3>
+        <p style="font-size:13px;color:#64748b;margin-bottom:16px">${state.db ? 'Connected to Supabase (cloud sync active)' : 'Using local storage only'}</p>
+        ${state.db
+          ? '<button class="btn btn-danger" onclick="disconnectSupabase()">Disconnect</button>'
+          : '<button class="btn btn-primary" onclick="state.setupDone=false;render()">Connect Supabase</button>'}
+      </div>
+    `;
+  }
+
+  app.innerHTML = `
+    ${state.toast ? `<div class="toast toast-${state.toast.type}">${state.toast.msg}</div>` : ''}
+    <header>
+      <div class="container inner">
+        <div class="logo">
+          <div class="logo-icon">P</div>
+          <span class="logo-text">Portfolio Tracker</span>
+        </div>
+        <nav>
+          ${['overview','holdings','performance','transactions','import'].map(t =>
+            `<button class="${state.tab === t ? 'active' : ''}" onclick="setTab('${t}')">${t.charAt(0).toUpperCase()+t.slice(1)}</button>`
+          ).join('')}
+        </nav>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="btn btn-sm btn-secondary" onclick="loadData()" title="Refresh">↻</button>
+          <span class="badge ${state.db ? 'badge-green' : 'badge-yellow'}">${state.db ? 'Cloud' : 'Local'}</span>
+        </div>
+      </div>
+    </header>
+    <div class="container fade-in" style="padding-top:24px;padding-bottom:40px">
+      ${content}
+    </div>
+  `;
+}
+
+function renderSetup() {
+  return `
+    <div class="setup-bg">
+      <div class="setup-card fade-in">
+        <div style="text-align:center;margin-bottom:24px">
+          <div style="width:56px;height:56px;background:#0ea5e9;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:white;font-size:24px;font-weight:700">P</div>
+        </div>
+        <h1>Portfolio Tracker</h1>
+        <p>Connect your Supabase project for cloud sync</p>
+        <label>Supabase Project URL</label>
+        <input id="sb-url" placeholder="https://xxxxx.supabase.co">
+        <label>Publishable Key</label>
+        <input id="sb-key" type="password" placeholder="sb_publishable_...">
+        <div id="setup-error"></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px" onclick="connectSupabase()">Connect & Start</button>
+        <div class="help-box">
+          <p style="font-weight:600;margin-bottom:8px">SETUP STEPS:</p>
+          <ol>
+            <li>Create a free project at supabase.com</li>
+            <li>Go to SQL Editor and run the setup script</li>
+            <li>Find your URL in Project Settings → General</li>
+            <li>Find your Publishable Key in API Keys</li>
+          </ol>
+        </div>
+        <button class="btn btn-secondary" style="width:100%;justify-content:center;margin-top:12px" onclick="skipSetup()">Skip — use local storage only</button>
+      </div>
+    </div>
+  `;
+}
+
+// ──────────────── GLOBAL FUNCTIONS ────────────────
+function setTab(t) { state.tab = t; state.showAddHolding = false; state.showAddTx = false; render(); }
+
+async function connectSupabase() {
+  const url = document.getElementById('sb-url')?.value?.trim();
+  const key = document.getElementById('sb-key')?.value?.trim();
+  const errEl = document.getElementById('setup-error');
+  if (!url || !key) { errEl.innerHTML = '<div class="error-box">Please enter both URL and key</div>'; return; }
+  errEl.innerHTML = '<div style="color:#64748b;font-size:13px;margin-bottom:12px">Connecting...</div>';
+  try {
+    const db = new SupabaseLite(url, key);
+    await db.test();
+    localStorage.setItem('sb_url', url);
+    localStorage.setItem('sb_key', key);
+    state.db = db;
+    state.setupDone = true;
+    loadData();
+  } catch (e) {
+    errEl.innerHTML = '<div class="error-box">Connection failed: ' + e.message + '. Make sure you\'ve run the setup SQL first.</div>';
+  }
+}
+
+function skipSetup() { state.setupDone = true; loadData(); }
+
+function disconnectSupabase() {
+  localStorage.removeItem('sb_url');
+  localStorage.removeItem('sb_key');
+  state.db = null;
+  showToast('Disconnected from Supabase');
+}
+
+function submitHolding() {
+  const sym = document.getElementById('h-symbol')?.value?.trim();
+  if (!sym) return;
+  const qty = parseFloat(document.getElementById('h-qty')?.value) || 0;
+  const price = parseFloat(document.getElementById('h-price')?.value) || 0;
+  const cost = parseFloat(document.getElementById('h-cost')?.value) || 0;
+  addHolding({
+    symbol: sym.toUpperCase(), quantity: qty, last_price: price,
+    current_value: qty * price, cost_basis: cost,
+    platform: document.getElementById('h-platform')?.value || 'manual',
+    asset_type: document.getElementById('h-type')?.value || 'stock'
+  });
+}
+
+function submitTx() {
+  const sym = document.getElementById('t-symbol')?.value?.trim();
+  if (!sym) return;
+  const qty = parseFloat(document.getElementById('t-qty')?.value) || 0;
+  const price = parseFloat(document.getElementById('t-price')?.value) || 0;
+  addTransaction({
+    symbol: sym.toUpperCase(), type: document.getElementById('t-type')?.value || 'buy',
+    quantity: qty, price, total: qty * price,
+    date: document.getElementById('t-date')?.value || new Date().toISOString().split('T')[0],
+    platform: document.getElementById('t-platform')?.value || 'manual', notes: ''
+  });
+}
+
+// ──────────────── INIT ────────────────
+(function init() {
+  const savedUrl = localStorage.getItem('sb_url');
+  const savedKey = localStorage.getItem('sb_key');
+  if (savedUrl && savedKey) {
+    try {
+      state.db = new SupabaseLite(savedUrl, savedKey);
+      state.setupDone = true;
+      loadData();
+    } catch {
+      render();
+    }
+  } else {
+    render();
+  }
+})();
+</script>
+</body>
+</html>
